@@ -119,10 +119,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: new Error(signUpError.message) };
       }
 
+      // If no session returned (email confirmation enabled), auto sign in
+      if (!data.session && data.user) {
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (signInError) {
+          console.warn('Auto sign-in after signup failed:', signInError.message);
+        }
+      }
+
+      const currentUser = data.user || (await supabase.auth.getUser()).data.user;
+
       // If patient data is provided and we have a user, create the patient profile
-      if (data.user && patientData) {
+      if (currentUser && patientData) {
         try {
-          const result = await createPatientWithSettings(data.user.id, {
+          const result = await createPatientWithSettings(currentUser.id, {
             name: patientData.name,
             dateOfBirth: patientData.dateOfBirth,
             sex: patientData.sex,
@@ -132,7 +145,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         } catch (err) {
           console.error('Failed to create patient profile:', err);
-          // Don't fail the signup, patient can be created later
         }
       }
 

@@ -10,7 +10,7 @@ import { MedsTab } from './tabs/MedsTab';
 import { SleepTab } from './tabs/SleepTab';
 
 const tabs: { id: EntryTab; label: string; icon: React.ReactNode }[] = [
-  { id: 'ai-voice', label: 'AI VOICE', icon: <Mic className="w-4 h-4" /> },
+  { id: 'ai-voice', label: 'AI', icon: <Mic className="w-4 h-4" /> },
   { id: 'intake', label: 'INTAKE', icon: <Utensils className="w-4 h-4" /> },
   { id: 'output', label: 'OUTPUT', icon: <Droplet className="w-4 h-4" /> },
   { id: 'vitals', label: 'VITALS', icon: <Activity className="w-4 h-4" /> },

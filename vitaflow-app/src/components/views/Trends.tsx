@@ -6,13 +6,25 @@ import {
 import { Scale, Droplets, Activity, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { usePatient } from '../../context/PatientContext';
+import { useFilter } from '../../context/FilterContext';
 import { fetchTrendsData, calculateTrendsSummary, type TrendDataPoint, type TrendsSummary } from '../../services/trendsService';
 
 export function Trends() {
   const { patient, settings, logs, isConnectedToDatabase } = usePatient();
+  const { timeRange } = useFilter();
   const [chartData, setChartData] = useState<TrendDataPoint[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+
+  // Calculate number of days from the filter range
+  const filterDays = Math.max(1, Math.round((timeRange.endTime.getTime() - timeRange.startTime.getTime()) / (1000 * 60 * 60 * 24)));
+  // If filter is set to current day (1 day), default to 7 days for trends
+  const trendDays = filterDays <= 1 ? 7 : filterDays;
+  const isUsingDefault = filterDays <= 1;
+
+  const subtitleText = isUsingDefault
+    ? 'Analytics for the last 7 days'
+    : `Analytics for ${timeRange.startTime.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${timeRange.endTime.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} (${filterDays} day${filterDays > 1 ? 's' : ''})`;
 
   // Fetch trends data from database or compute from local logs
   useEffect(() => {
@@ -24,8 +36,8 @@ export function Trends() {
       if (!isConnectedToDatabase) {
         const days: { [key: string]: TrendDataPoint } = {};
 
-        // Initialize last 7 days
-        for (let i = 6; i >= 0; i--) {
+        // Initialize days based on trend range
+        for (let i = trendDays - 1; i >= 0; i--) {
           const date = new Date();
           date.setDate(date.getDate() - i);
           const dateKey = date.toISOString().split('T')[0];
@@ -62,7 +74,7 @@ export function Trends() {
       }
 
       // Fetch from database
-      const result = await fetchTrendsData(patient.id, 7);
+      const result = await fetchTrendsData(patient.id, trendDays);
       if (result.error) {
         setError(result.error);
       } else {
@@ -72,7 +84,7 @@ export function Trends() {
     }
 
     loadTrendsData();
-  }, [patient.id, logs]);
+  }, [patient.id, logs, trendDays]);
 
   // Calculate summary stats
   const summaryStats = useMemo<TrendsSummary>(() => {
@@ -82,7 +94,7 @@ export function Trends() {
   const handleRefresh = async () => {
     setIsLoading(true);
     setError(null);
-    const result = await fetchTrendsData(patient.id, 7);
+    const result = await fetchTrendsData(patient.id, trendDays);
     if (result.error) {
       setError(result.error);
     } else {
@@ -113,7 +125,7 @@ export function Trends() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">Trends</h1>
-          <p className="text-[var(--color-text-secondary)]">Analytics for the last 7 days</p>
+          <p className="text-[var(--color-text-secondary)]">{subtitleText}</p>
         </div>
         <Card className="flex flex-col items-center justify-center py-16">
           <Loader2 className="w-8 h-8 text-orange-500 animate-spin mb-4" />
@@ -129,7 +141,7 @@ export function Trends() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">Trends</h1>
-          <p className="text-[var(--color-text-secondary)]">Analytics for the last 7 days</p>
+          <p className="text-[var(--color-text-secondary)]">{subtitleText}</p>
         </div>
         <Card className="flex flex-col items-center justify-center py-16">
           <AlertCircle className="w-12 h-12 text-red-500 mb-4" />
@@ -153,7 +165,7 @@ export function Trends() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">Trends</h1>
-          <p className="text-[var(--color-text-secondary)]">Analytics for the last 7 days</p>
+          <p className="text-[var(--color-text-secondary)]">{subtitleText}</p>
         </div>
         <button
           onClick={handleRefresh}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, Mail, Lock, User, Calendar, Loader2, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Heart, Mail, Lock, User, Calendar, Loader2, AlertCircle, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
@@ -24,6 +24,7 @@ export function AuthPage({ onAuthSuccess }: AuthPageProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [resetSent, setResetSent] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(false);
 
   const validateEmail = (email: string) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -93,8 +94,7 @@ export function AuthPage({ onAuthSuccess }: AuthPageProps) {
       });
       setIsLoading(false);
       if (!error) {
-        // Signup successful - new users need onboarding for settings
-        onAuthSuccess(true);
+        setShowWelcome(true);
       }
     }
   };
@@ -316,6 +316,30 @@ export function AuthPage({ onAuthSuccess }: AuthPageProps) {
           By continuing, you agree to VitaFlow's Terms of Service and Privacy Policy
         </p>
       </div>
+
+      {/* Welcome Modal */}
+      {showWelcome && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] p-8 max-w-sm w-full text-center shadow-xl">
+            <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4">
+              <CheckCircle2 className="w-8 h-8 text-green-600 dark:text-green-400" />
+            </div>
+            <h3 className="text-xl font-bold text-[var(--color-text-primary)] mb-2">
+              Account Created!
+            </h3>
+            <p className="text-[var(--color-text-secondary)] mb-6">
+              Welcome to VitaFlow, {name || 'there'}! Your account is ready to go.
+            </p>
+            <Button
+              variant="primary"
+              className="w-full"
+              onClick={() => onAuthSuccess(true)}
+            >
+              Get Started
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
