@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Heart, Calendar, Sun, Moon, Settings, LayoutDashboard, Bot, TrendingUp, FileText } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { Heart, Calendar, Sun, Moon, Settings, LayoutDashboard, Bot, TrendingUp, FileText, LogOut, User, ChevronDown } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useNavigation } from '../../context/NavigationContext';
+import { useAuth } from '../../context/AuthContext';
 import { TimeRangeModal } from '../modals/TimeRangeModal';
 import { SettingsModal } from '../modals/SettingsModal';
 import type { NavItem } from '../../types';
@@ -9,8 +10,28 @@ import type { NavItem } from '../../types';
 export function Header() {
   const { theme, toggleTheme } = useTheme();
   const { activeNav, setActiveNav } = useNavigation();
+  const { user, patient, signOut } = useAuth();
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  // Close user menu when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setIsUserMenuOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleSignOut = async () => {
+    setIsUserMenuOpen(false);
+    await signOut();
+  };
 
   const navItems: { id: NavItem; label: string; icon: React.ReactNode }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
@@ -83,6 +104,55 @@ export function Header() {
               >
                 <Settings className="w-5 h-5 text-[var(--color-text-secondary)]" />
               </button>
+
+              {/* User Menu */}
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  className="flex items-center gap-2 px-3 py-2 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-full text-sm text-[var(--color-text-primary)] hover:bg-[var(--color-surface-elevated)] transition-colors"
+                >
+                  <div className="w-6 h-6 rounded-full bg-orange-500 flex items-center justify-center">
+                    <User className="w-3.5 h-3.5 text-white" />
+                  </div>
+                  <span className="hidden sm:inline max-w-[100px] truncate">
+                    {patient?.name || user?.email?.split('@')[0] || 'User'}
+                  </span>
+                  <ChevronDown className={`w-4 h-4 transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {/* Dropdown Menu */}
+                {isUserMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-56 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl shadow-lg overflow-hidden z-50">
+                    <div className="px-4 py-3 border-b border-[var(--color-border)]">
+                      <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">
+                        {patient?.name || 'User'}
+                      </p>
+                      <p className="text-xs text-[var(--color-text-secondary)] truncate">
+                        {user?.email}
+                      </p>
+                    </div>
+                    <div className="py-1">
+                      <button
+                        onClick={() => {
+                          setIsUserMenuOpen(false);
+                          setIsSettingsModalOpen(true);
+                        }}
+                        className="flex items-center gap-3 w-full px-4 py-2 text-sm text-[var(--color-text-primary)] hover:bg-[var(--color-surface-elevated)] transition-colors"
+                      >
+                        <Settings className="w-4 h-4" />
+                        Settings
+                      </button>
+                      <button
+                        onClick={handleSignOut}
+                        className="flex items-center gap-3 w-full px-4 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        Sign Out
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Copy, FileText, Check, QrCode, Mail, RefreshCw, AlertCircle, Link2 } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { Modal } from '../ui/Modal';
 import { usePatient } from '../../context/PatientContext';
 import { useFilter } from '../../context/FilterContext';
@@ -149,14 +150,25 @@ export function ShareLogModal({ isOpen, onClose }: ShareLogModalProps) {
 
         {/* Main content - QR Code and Share Options */}
         <div className="flex flex-col sm:flex-row gap-6">
-          {/* Left - QR Code Placeholder */}
+          {/* Left - QR Code */}
           <div className="flex-shrink-0">
-            <div className="w-32 h-32 bg-[var(--color-input-bg)] border-2 border-dashed border-[var(--color-border)] rounded-lg flex flex-col items-center justify-center">
-              <QrCode className="w-12 h-12 text-[var(--color-text-secondary)] mb-2" />
-              <span className="text-xs text-[var(--color-text-secondary)] text-center px-2">
-                SCAN TO VIEW
-              </span>
-            </div>
+            {shareUrl ? (
+              <div className="w-32 h-32 bg-white rounded-lg p-2 flex items-center justify-center">
+                <QRCodeSVG
+                  value={shareUrl}
+                  size={112}
+                  level="M"
+                  includeMargin={false}
+                />
+              </div>
+            ) : (
+              <div className="w-32 h-32 bg-[var(--color-input-bg)] border-2 border-dashed border-[var(--color-border)] rounded-lg flex flex-col items-center justify-center">
+                <QrCode className="w-12 h-12 text-[var(--color-text-secondary)] mb-2" />
+                <span className="text-xs text-[var(--color-text-secondary)] text-center px-2">
+                  SCAN TO VIEW
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Right - Share Options */}
