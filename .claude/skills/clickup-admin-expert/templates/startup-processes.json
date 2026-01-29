@@ -1,0 +1,363 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "description": "Ready-to-use ClickUp process templates for scaling startups",
+    "author": "ClickUp Admin Expert"
+  },
+  "processes": {
+    "employee_onboarding": {
+      "name": "Employee Onboarding",
+      "description": "Comprehensive 30-day onboarding process for new hires",
+      "category": "HR & People",
+      "space": "People Operations",
+      "folder": "Employee Lifecycle",
+      "list_name": "Onboarding Pipeline",
+      "statuses": [
+        { "name": "Pre-Arrival", "color": "#778ca3", "orderindex": 0 },
+        { "name": "Day 1 Setup", "color": "#3867d6", "orderindex": 1 },
+        { "name": "Week 1", "color": "#8854d0", "orderindex": 2 },
+        { "name": "Week 2-4", "color": "#20bf6b", "orderindex": 3 },
+        { "name": "30-Day Check", "color": "#fa8231", "orderindex": 4 },
+        { "name": "Complete", "color": "#26de81", "orderindex": 5 }
+      ],
+      "custom_fields": [
+        { "name": "Department", "type": "dropdown", "options": ["Engineering", "Product", "Design", "Marketing", "Sales", "Operations", "Finance", "HR"] },
+        { "name": "Manager", "type": "users" },
+        { "name": "Start Date", "type": "date" },
+        { "name": "Buddy", "type": "users" },
+        { "name": "Equipment Status", "type": "dropdown", "options": ["Ordered", "Shipped", "Delivered", "Setup Complete"] },
+        { "name": "Onboarding Score", "type": "number" }
+      ],
+      "task_templates": [
+        { "name": "Send offer letter and collect documents", "status": "Pre-Arrival" },
+        { "name": "Order equipment (laptop, monitors, peripherals)", "status": "Pre-Arrival" },
+        { "name": "Create accounts (email, Slack, ClickUp, tools)", "status": "Pre-Arrival" },
+        { "name": "Prepare workspace/desk setup", "status": "Pre-Arrival" },
+        { "name": "Welcome meeting with HR", "status": "Day 1 Setup" },
+        { "name": "IT setup and security training", "status": "Day 1 Setup" },
+        { "name": "Team introduction meeting", "status": "Day 1 Setup" },
+        { "name": "Review company handbook and policies", "status": "Week 1" },
+        { "name": "1:1 with direct manager", "status": "Week 1" },
+        { "name": "Complete department-specific training", "status": "Week 1" },
+        { "name": "Shadow team members", "status": "Week 2-4" },
+        { "name": "Take on first project/tasks", "status": "Week 2-4" },
+        { "name": "Complete compliance training", "status": "Week 2-4" },
+        { "name": "30-day check-in with manager", "status": "30-Day Check" },
+        { "name": "Collect onboarding feedback", "status": "30-Day Check" }
+      ],
+      "automations": [
+        { "trigger": "task_created", "action": "assign_watchers", "config": { "roles": ["HR", "Manager"] } },
+        { "trigger": "status_change_to", "from": "Day 1 Setup", "to": "Week 1", "action": "notify", "config": { "message": "New hire completed Day 1!" } },
+        { "trigger": "status_change_to", "to": "Complete", "action": "create_task", "config": { "list": "90-Day Reviews", "name": "Schedule 90-day review for {{assignee}}" } }
+      ]
+    },
+    "sales_pipeline": {
+      "name": "Sales Pipeline",
+      "description": "B2B sales process from lead to closed deal",
+      "category": "Sales & Marketing",
+      "space": "Revenue",
+      "folder": "Sales",
+      "list_name": "Sales Pipeline",
+      "statuses": [
+        { "name": "Lead", "color": "#778ca3", "orderindex": 0 },
+        { "name": "Qualified", "color": "#3867d6", "orderindex": 1 },
+        { "name": "Discovery", "color": "#8854d0", "orderindex": 2 },
+        { "name": "Proposal", "color": "#f7b731", "orderindex": 3 },
+        { "name": "Negotiation", "color": "#fa8231", "orderindex": 4 },
+        { "name": "Closed Won", "color": "#26de81", "orderindex": 5 },
+        { "name": "Closed Lost", "color": "#eb3b5a", "orderindex": 6 }
+      ],
+      "custom_fields": [
+        { "name": "Company", "type": "text" },
+        { "name": "Deal Value", "type": "money", "currency": "USD" },
+        { "name": "Lead Source", "type": "dropdown", "options": ["Inbound", "Outbound", "Referral", "Event", "Partner", "Other"] },
+        { "name": "Industry", "type": "dropdown", "options": ["Technology", "Healthcare", "Finance", "Retail", "Manufacturing", "Other"] },
+        { "name": "Company Size", "type": "dropdown", "options": ["1-10", "11-50", "51-200", "201-500", "500+"] },
+        { "name": "Decision Maker", "type": "text" },
+        { "name": "Close Probability", "type": "dropdown", "options": ["10%", "25%", "50%", "75%", "90%"] },
+        { "name": "Expected Close Date", "type": "date" },
+        { "name": "Lost Reason", "type": "dropdown", "options": ["Price", "Competitor", "Timing", "No Budget", "No Response", "Product Fit"] }
+      ],
+      "automations": [
+        { "trigger": "status_change_to", "to": "Qualified", "action": "create_subtasks", "config": { "subtasks": ["Research company", "Identify stakeholders", "Prepare discovery questions"] } },
+        { "trigger": "status_change_to", "to": "Closed Won", "action": "notify", "config": { "channel": "#sales-wins", "message": "🎉 Deal closed: {{task_name}} for {{Deal Value}}" } },
+        { "trigger": "status_change_to", "to": "Closed Won", "action": "create_task", "config": { "list": "Customer Onboarding", "name": "Onboard {{Company}}" } },
+        { "trigger": "due_date_arrives", "days_before": 1, "action": "notify", "config": { "message": "Follow up on {{task_name}} - expected close tomorrow" } }
+      ]
+    },
+    "product_development": {
+      "name": "Product Development (Scrum)",
+      "description": "Agile product development with sprints",
+      "category": "Product Development",
+      "space": "Product",
+      "folder": "Development",
+      "list_name": "Product Backlog",
+      "statuses": [
+        { "name": "Backlog", "color": "#778ca3", "orderindex": 0 },
+        { "name": "Sprint Ready", "color": "#3867d6", "orderindex": 1 },
+        { "name": "In Sprint", "color": "#8854d0", "orderindex": 2 },
+        { "name": "In Progress", "color": "#f7b731", "orderindex": 3 },
+        { "name": "Code Review", "color": "#fa8231", "orderindex": 4 },
+        { "name": "QA Testing", "color": "#0fb9b1", "orderindex": 5 },
+        { "name": "Done", "color": "#26de81", "orderindex": 6 }
+      ],
+      "custom_fields": [
+        { "name": "Story Points", "type": "number" },
+        { "name": "Sprint", "type": "dropdown", "options": ["Sprint 1", "Sprint 2", "Sprint 3", "Sprint 4", "Backlog"] },
+        { "name": "Epic", "type": "dropdown", "options": ["User Auth", "Dashboard", "Reporting", "API", "Infrastructure", "Other"] },
+        { "name": "Type", "type": "dropdown", "options": ["Feature", "Bug", "Tech Debt", "Spike", "Improvement"] },
+        { "name": "T-Shirt Size", "type": "dropdown", "options": ["XS", "S", "M", "L", "XL"] },
+        { "name": "Reviewer", "type": "users" },
+        { "name": "QA Assignee", "type": "users" }
+      ],
+      "automations": [
+        { "trigger": "status_change_to", "to": "Code Review", "action": "assign", "config": { "field": "Reviewer" } },
+        { "trigger": "status_change_to", "to": "QA Testing", "action": "assign", "config": { "field": "QA Assignee" } },
+        { "trigger": "status_change_to", "to": "Done", "action": "create_comment", "config": { "text": "✅ Completed in {{Sprint}}" } }
+      ]
+    },
+    "customer_support": {
+      "name": "Customer Support Tickets",
+      "description": "Support ticket management and resolution tracking",
+      "category": "Customer Success",
+      "space": "Customer Success",
+      "folder": "Support",
+      "list_name": "Support Tickets",
+      "statuses": [
+        { "name": "New", "color": "#eb3b5a", "orderindex": 0 },
+        { "name": "Triaged", "color": "#3867d6", "orderindex": 1 },
+        { "name": "In Progress", "color": "#8854d0", "orderindex": 2 },
+        { "name": "Waiting on Customer", "color": "#f7b731", "orderindex": 3 },
+        { "name": "Escalated", "color": "#fa8231", "orderindex": 4 },
+        { "name": "Resolved", "color": "#26de81", "orderindex": 5 }
+      ],
+      "custom_fields": [
+        { "name": "Customer", "type": "text" },
+        { "name": "Customer Email", "type": "email" },
+        { "name": "Ticket Type", "type": "dropdown", "options": ["Bug Report", "Feature Request", "How-To", "Billing", "Account", "Other"] },
+        { "name": "Severity", "type": "dropdown", "options": ["Critical", "High", "Medium", "Low"] },
+        { "name": "Product Area", "type": "dropdown", "options": ["Dashboard", "API", "Mobile App", "Integrations", "Billing", "Other"] },
+        { "name": "First Response Time", "type": "text" },
+        { "name": "Resolution Time", "type": "text" },
+        { "name": "CSAT Score", "type": "rating" }
+      ],
+      "automations": [
+        { "trigger": "task_created", "action": "set_due_date", "config": { "hours": 4, "severity_based": true } },
+        { "trigger": "field_change", "field": "Severity", "value": "Critical", "action": "notify", "config": { "channel": "#support-urgent" } },
+        { "trigger": "status_change_to", "to": "Escalated", "action": "assign", "config": { "user": "support_lead" } }
+      ]
+    },
+    "content_calendar": {
+      "name": "Content Calendar",
+      "description": "Editorial calendar for content marketing",
+      "category": "Sales & Marketing",
+      "space": "Marketing",
+      "folder": "Content",
+      "list_name": "Content Calendar",
+      "statuses": [
+        { "name": "Idea", "color": "#778ca3", "orderindex": 0 },
+        { "name": "Researching", "color": "#3867d6", "orderindex": 1 },
+        { "name": "Writing", "color": "#8854d0", "orderindex": 2 },
+        { "name": "Editing", "color": "#f7b731", "orderindex": 3 },
+        { "name": "Design", "color": "#fa8231", "orderindex": 4 },
+        { "name": "Review", "color": "#0fb9b1", "orderindex": 5 },
+        { "name": "Scheduled", "color": "#20bf6b", "orderindex": 6 },
+        { "name": "Published", "color": "#26de81", "orderindex": 7 }
+      ],
+      "custom_fields": [
+        { "name": "Content Type", "type": "dropdown", "options": ["Blog Post", "Video", "Podcast", "Infographic", "Case Study", "Whitepaper", "Social Post"] },
+        { "name": "Target Keyword", "type": "text" },
+        { "name": "Word Count", "type": "number" },
+        { "name": "Author", "type": "users" },
+        { "name": "Editor", "type": "users" },
+        { "name": "Publish Date", "type": "date" },
+        { "name": "Distribution Channels", "type": "labels", "options": ["Blog", "LinkedIn", "Twitter", "Newsletter", "YouTube"] },
+        { "name": "Performance URL", "type": "url" }
+      ],
+      "automations": [
+        { "trigger": "status_change_to", "to": "Editing", "action": "assign", "config": { "field": "Editor" } },
+        { "trigger": "status_change_to", "to": "Published", "action": "create_task", "config": { "list": "Content Promotion", "name": "Promote: {{task_name}}" } }
+      ]
+    },
+    "vendor_management": {
+      "name": "Vendor Management",
+      "description": "Track and manage vendor relationships and contracts",
+      "category": "Operations",
+      "space": "Operations",
+      "folder": "Procurement",
+      "list_name": "Vendors",
+      "statuses": [
+        { "name": "Prospective", "color": "#778ca3", "orderindex": 0 },
+        { "name": "Evaluating", "color": "#3867d6", "orderindex": 1 },
+        { "name": "Negotiating", "color": "#8854d0", "orderindex": 2 },
+        { "name": "Active", "color": "#26de81", "orderindex": 3 },
+        { "name": "Under Review", "color": "#f7b731", "orderindex": 4 },
+        { "name": "Churned", "color": "#eb3b5a", "orderindex": 5 }
+      ],
+      "custom_fields": [
+        { "name": "Vendor Name", "type": "text" },
+        { "name": "Category", "type": "dropdown", "options": ["Software", "Hardware", "Services", "Marketing", "Legal", "HR", "Other"] },
+        { "name": "Contract Value", "type": "money", "currency": "USD" },
+        { "name": "Billing Cycle", "type": "dropdown", "options": ["Monthly", "Quarterly", "Annual", "One-time"] },
+        { "name": "Contract Start", "type": "date" },
+        { "name": "Contract End", "type": "date" },
+        { "name": "Primary Contact", "type": "text" },
+        { "name": "Contact Email", "type": "email" },
+        { "name": "Auto-Renew", "type": "checkbox" }
+      ],
+      "automations": [
+        { "trigger": "field_date_arrives", "field": "Contract End", "days_before": 60, "action": "notify", "config": { "message": "Contract renewal in 60 days: {{Vendor Name}}" } },
+        { "trigger": "field_date_arrives", "field": "Contract End", "days_before": 30, "action": "create_task", "config": { "list": "Contract Reviews", "name": "Review contract: {{Vendor Name}}" } }
+      ]
+    },
+    "okr_tracking": {
+      "name": "OKR Tracking",
+      "description": "Objectives and Key Results management",
+      "category": "Operations",
+      "space": "Company",
+      "folder": "Planning",
+      "list_name": "OKRs",
+      "statuses": [
+        { "name": "Draft", "color": "#778ca3", "orderindex": 0 },
+        { "name": "Active", "color": "#26de81", "orderindex": 1 },
+        { "name": "At Risk", "color": "#f7b731", "orderindex": 2 },
+        { "name": "Achieved", "color": "#20bf6b", "orderindex": 3 },
+        { "name": "Missed", "color": "#eb3b5a", "orderindex": 4 }
+      ],
+      "custom_fields": [
+        { "name": "Quarter", "type": "dropdown", "options": ["Q1", "Q2", "Q3", "Q4"] },
+        { "name": "Year", "type": "dropdown", "options": ["2024", "2025", "2026"] },
+        { "name": "Type", "type": "dropdown", "options": ["Company", "Team", "Individual"] },
+        { "name": "Owner", "type": "users" },
+        { "name": "Department", "type": "dropdown", "options": ["Engineering", "Product", "Design", "Marketing", "Sales", "Operations", "Finance", "HR"] },
+        { "name": "Target Value", "type": "number" },
+        { "name": "Current Value", "type": "number" },
+        { "name": "Progress %", "type": "formula", "formula": "(Current Value / Target Value) * 100" },
+        { "name": "Confidence", "type": "dropdown", "options": ["On Track", "Needs Attention", "At Risk"] }
+      ],
+      "automations": [
+        { "trigger": "field_change", "field": "Progress %", "condition": "less_than", "value": 50, "action": "set_field", "config": { "field": "Confidence", "value": "At Risk" } }
+      ]
+    },
+    "incident_management": {
+      "name": "Incident Management",
+      "description": "Track and resolve production incidents",
+      "category": "Product Development",
+      "space": "Engineering",
+      "folder": "Operations",
+      "list_name": "Incidents",
+      "statuses": [
+        { "name": "Detected", "color": "#eb3b5a", "orderindex": 0 },
+        { "name": "Investigating", "color": "#fa8231", "orderindex": 1 },
+        { "name": "Identified", "color": "#f7b731", "orderindex": 2 },
+        { "name": "Mitigating", "color": "#8854d0", "orderindex": 3 },
+        { "name": "Resolved", "color": "#26de81", "orderindex": 4 },
+        { "name": "Post-Mortem", "color": "#3867d6", "orderindex": 5 },
+        { "name": "Closed", "color": "#778ca3", "orderindex": 6 }
+      ],
+      "custom_fields": [
+        { "name": "Severity", "type": "dropdown", "options": ["SEV1 - Critical", "SEV2 - Major", "SEV3 - Minor", "SEV4 - Low"] },
+        { "name": "Affected Service", "type": "dropdown", "options": ["API", "Web App", "Mobile App", "Database", "Infrastructure", "Third Party"] },
+        { "name": "Incident Commander", "type": "users" },
+        { "name": "Detection Time", "type": "date" },
+        { "name": "Resolution Time", "type": "date" },
+        { "name": "TTD (Time to Detect)", "type": "text" },
+        { "name": "TTR (Time to Resolve)", "type": "text" },
+        { "name": "Customer Impact", "type": "dropdown", "options": ["None", "Partial", "Significant", "Complete Outage"] },
+        { "name": "Root Cause", "type": "text" },
+        { "name": "Post-Mortem Link", "type": "url" }
+      ],
+      "automations": [
+        { "trigger": "task_created", "action": "notify", "config": { "channel": "#incidents", "message": "🚨 New incident: {{task_name}}" } },
+        { "trigger": "field_change", "field": "Severity", "value": "SEV1 - Critical", "action": "notify", "config": { "channel": "#engineering-urgent", "message": "🔴 SEV1 INCIDENT: {{task_name}}" } },
+        { "trigger": "status_change_to", "to": "Resolved", "action": "create_subtask", "config": { "name": "Write post-mortem document" } }
+      ]
+    }
+  },
+  "workspace_templates": {
+    "startup_foundation": {
+      "name": "Startup Foundation",
+      "description": "Essential workspace structure for early-stage startups (1-10 employees)",
+      "spaces": [
+        {
+          "name": "Product",
+          "folders": [
+            { "name": "Development", "lists": ["Product Backlog", "Current Sprint", "Bug Tracker"] },
+            { "name": "Design", "lists": ["Design Requests", "Design System"] }
+          ]
+        },
+        {
+          "name": "Marketing",
+          "folders": [
+            { "name": "Content", "lists": ["Content Calendar", "Blog Posts"] },
+            { "name": "Campaigns", "lists": ["Active Campaigns"] }
+          ]
+        },
+        {
+          "name": "Sales",
+          "folders": [
+            { "name": "Pipeline", "lists": ["Leads", "Opportunities"] }
+          ]
+        },
+        {
+          "name": "Operations",
+          "folders": [
+            { "name": "HR", "lists": ["Hiring Pipeline", "Onboarding"] },
+            { "name": "Admin", "lists": ["Vendors", "Contracts"] }
+          ]
+        }
+      ]
+    },
+    "growth_stage": {
+      "name": "Growth Stage",
+      "description": "Expanded workspace for scaling startups (10-50 employees)",
+      "spaces": [
+        {
+          "name": "Product",
+          "folders": [
+            { "name": "Engineering", "lists": ["Product Backlog", "Sprint Planning", "Bug Tracker", "Tech Debt"] },
+            { "name": "Design", "lists": ["Design Requests", "Design System", "User Research"] },
+            { "name": "QA", "lists": ["Test Cases", "Regression Testing"] }
+          ]
+        },
+        {
+          "name": "Revenue",
+          "folders": [
+            { "name": "Sales", "lists": ["Lead Generation", "Sales Pipeline", "Account Management"] },
+            { "name": "Customer Success", "lists": ["Customer Onboarding", "Support Tickets", "Renewals"] }
+          ]
+        },
+        {
+          "name": "Marketing",
+          "folders": [
+            { "name": "Content", "lists": ["Content Calendar", "Blog Posts", "Case Studies"] },
+            { "name": "Growth", "lists": ["Campaigns", "A/B Tests", "Analytics"] },
+            { "name": "Brand", "lists": ["Brand Assets", "PR & Comms"] }
+          ]
+        },
+        {
+          "name": "People Operations",
+          "folders": [
+            { "name": "Recruiting", "lists": ["Open Positions", "Candidate Pipeline"] },
+            { "name": "Employee Lifecycle", "lists": ["Onboarding", "Performance Reviews", "Offboarding"] },
+            { "name": "Culture", "lists": ["Events", "Recognition"] }
+          ]
+        },
+        {
+          "name": "Finance & Legal",
+          "folders": [
+            { "name": "Finance", "lists": ["Budgets", "Expenses", "Invoicing"] },
+            { "name": "Legal", "lists": ["Contracts", "Compliance"] }
+          ]
+        },
+        {
+          "name": "Company",
+          "folders": [
+            { "name": "Planning", "lists": ["OKRs", "Roadmap", "All Hands"] },
+            { "name": "Operations", "lists": ["Vendors", "IT Requests"] }
+          ]
+        }
+      ]
+    }
+  }
+}
