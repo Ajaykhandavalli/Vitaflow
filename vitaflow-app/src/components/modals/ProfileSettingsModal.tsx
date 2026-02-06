@@ -39,7 +39,7 @@ interface ProfileSettingsModalProps {
 }
 
 export function ProfileSettingsModal({ isOpen, onClose }: ProfileSettingsModalProps) {
-  const { user, patient, refreshPatient } = useAuth();
+  const { user, patient } = useAuth();
 
   const [email, setEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');

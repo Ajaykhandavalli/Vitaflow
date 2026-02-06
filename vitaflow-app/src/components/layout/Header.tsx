@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Heart, Calendar, Sun, Moon, Settings, LayoutDashboard, Bot, TrendingUp, FileText, LogOut, User, ChevronDown, Mail, HelpCircle } from 'lucide-react';
+import { Heart, Calendar, Sun, Moon, Settings, LayoutDashboard, Bot, TrendingUp, FileText, LogOut, User, ChevronDown, HelpCircle } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useNavigation } from '../../context/NavigationContext';
 import { useAuth } from '../../context/AuthContext';
